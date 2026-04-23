@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trắc Nghiệm Tiếng Anh 9 - AI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+*{font-family:'Be Vietnam Pro',sans-serif}
+html,body{height:100%;margin:0}
+.fade-in{animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.q-correct{background:#d1fae5;border-color:#10b981}
+.q-wrong{background:#fee2e2;border-color:#ef4444}
+.opt-correct{color:#059669;font-weight:700}
+.opt-wrong{color:#ef4444;text-decoration:line-through}
+.opt-selected-wrong{background:#fee2e2}
+.opt-selected-correct{background:#d1fae5}
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-slate-900 text-slate-100 overflow-auto">
+  <div id="app" class="w-full min-h-full flex flex-col items-center justify-center p-4"><!-- LOGIN -->
+   <div id="loginScreen" class="fade-in w-full max-w-lg">
+    <div class="text-center mb-8">
+     <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-emerald-500/20 mb-4"><i data-lucide="brain" class="w-10 h-10 text-emerald-400"></i>
+     </div>
+     <h1 id="mainTitle" class="text-3xl font-800 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">Trắc Nghiệm Từ Vựng AI</h1>
+     <p class="text-slate-400 mt-2">Tiếng Anh 9 – Vào 10 – Topic: Artificial Intelligence</p>
+    </div>
+    <div class="bg-slate-800 rounded-2xl p-6 space-y-4 border border-slate-700">
+     <div><label for="nameInput" class="block text-sm font-500 text-slate-300 mb-1">Họ và tên</label> <input id="nameInput" type="text" placeholder="Nhập họ tên..." class="w-full px-4 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500">
+     </div>
+     <div><label for="classInput" class="block text-sm font-500 text-slate-300 mb-1">Lớp</label> <input id="classInput" type="text" placeholder="Ví dụ: 9A1" class="w-full px-4 py-3 rounded-xl bg-slate-700 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500">
+     </div>
+     <div id="loginError" class="text-red-400 text-sm hidden">
+      Vui lòng nhập đầy đủ họ tên và lớp.
+     </div><button onclick="startQuiz()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-600 text-lg transition">Bắt đầu làm bài</button> <button onclick="showResults()" class="w-full py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-300 font-500 transition flex items-center justify-center gap-2"> <i data-lucide="table" class="w-4 h-4"></i> Xem bảng tổng hợp </button>
+    </div>
+   </div><!-- QUIZ -->
+   <div id="quizScreen" class="hidden w-full max-w-3xl">
+    <div class="flex items-center justify-between mb-4 sticky top-0 bg-slate-900 py-3 z-10">
+     <h2 class="text-lg font-600 text-emerald-400">Bài trắc nghiệm</h2>
+     <div class="flex items-center gap-3"><span id="timer" class="text-slate-400 text-sm font-500"></span> <span id="progress" class="text-sm text-slate-400"></span>
+     </div>
+    </div>
+    <div id="questionsContainer" class="space-y-4"></div>
+    <div class="mt-6 mb-8 flex gap-3"><button onclick="submitQuiz()" id="submitBtn" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-600 text-lg transition">Nộp bài</button>
+    </div>
+   </div><!-- RESULT -->
+   <div id="resultScreen" class="hidden w-full max-w-3xl fade-in">
+    <div id="resultHeader" class="text-center mb-6 bg-slate-800 rounded-2xl p-6 border border-slate-700">
+     <div id="resultIcon" class="mb-3"></div>
+     <h2 class="text-2xl font-700 text-emerald-400 mb-1">Kết quả</h2>
+     <p id="resultName" class="text-slate-400"></p>
+     <div class="flex justify-center gap-8 mt-4">
+      <div>
+       <div id="resultCorrect" class="text-3xl font-800 text-emerald-400"></div>
+       <div class="text-xs text-slate-400">
+        Câu đúng
+       </div>
+      </div>
+      <div>
+       <div id="resultScore" class="text-3xl font-800 text-cyan-400"></div>
+       <div class="text-xs text-slate-400">
+        Điểm
+       </div>
+      </div>
+     </div>
+    </div>
+    <div id="reviewContainer" class="space-y-3"></div>
+    <div class="mt-6 mb-8 flex gap-3"><button onclick="retryQuiz()" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-600 transition flex items-center justify-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Làm lại</button> <button onclick="showResults()" class="flex-1 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-300 font-500 transition flex items-center justify-center gap-2"><i data-lucide="table" class="w-4 h-4"></i> Bảng tổng hợp</button>
+    </div>
+   </div><!-- LEADERBOARD -->
+   <div id="leaderboardScreen" class="hidden w-full max-w-4xl fade-in">
+    <div class="flex items-center justify-between mb-4">
+     <h2 class="text-2xl font-700 text-emerald-400">Bảng tổng hợp kết quả</h2><button onclick="backToLogin()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-300 text-sm transition flex items-center gap-1"><i data-lucide="arrow-left" class="w-4 h-4"></i> Quay lại</button>
+    </div>
+    <div id="leaderboardEmpty" class="hidden text-center text-slate-400 py-12">
+     Chưa có kết quả nào.
+    </div>
+    <div class="overflow-x-auto">
+     <table id="leaderboardTable" class="hidden w-full text-sm">
+      <thead>
+       <tr class="bg-slate-800 text-slate-300">
+        <th class="px-3 py-3 rounded-tl-xl text-left">STT</th>
+        <th class="px-3 py-3 text-left">Họ tên</th>
+        <th class="px-3 py-3 text-left">Lớp</th>
+        <th class="px-3 py-3 text-center">Số câu đúng</th>
+        <th class="px-3 py-3 text-center">Điểm</th>
+        <th class="px-3 py-3 text-left">Thời gian nộp</th>
+        <th class="px-3 py-3 rounded-tr-xl text-center">Xóa</th>
+       </tr>
+      </thead>
+      <tbody id="leaderboardBody"></tbody>
+     </table>
+    </div><button id="clearAllBtn" onclick="clearAllResults()" class="hidden mt-4 px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-400 text-sm transition flex items-center gap-1"><i data-lucide="trash-2" class="w-4 h-4"></i> Xóa tất cả</button>
+   </div>
+  </div>
+  <script>
+// Vocab data
+const VOCAB = [
+["Artificial Intelligence","Trí tuệ nhân tạo"],["AI","Viết tắt của Artificial Intelligence"],["Algorithm","Thuật toán"],["Machine Learning","Học máy"],["Deep Learning","Học sâu"],["Neural Network","Mạng nơ-ron"],["Data","Dữ liệu"],["Big Data","Dữ liệu lớn"],["Automation","Sự tự động hóa"],["Automate","Tự động hóa"],["Robot","Người máy"],["Robotics","Khoa học robot"],["Virtual Reality","Thực tế ảo"],["Augmented Reality","Thực tế tăng cường"],["Natural Language Processing","Xử lý ngôn ngữ tự nhiên"],["Speech Recognition","Nhận dạng giọng nói"],["Image Recognition","Nhận dạng hình ảnh"],["Pattern Recognition","Nhận dạng mẫu"],["Computer Vision","Thị giác máy tính"],["Expert System","Hệ chuyên gia"],["Smart","Thông minh"],["Intelligent","Thông minh"],["Simulation","Sự mô phỏng"],["Simulate","Mô phỏng"],["Cognitive","Liên quan đến nhận thức"],["Predict","Dự đoán"],["Prediction","Sự dự đoán"],["Analysis","Sự phân tích"],["Analyze","Phân tích"],["Optimize","Tối ưu hóa"],["Optimization","Sự tối ưu hóa"],["Efficiency","Hiệu quả"],["Efficient","Hiệu quả"],["Accuracy","Sự chính xác"],["Accurate","Chính xác"],["Reliability","Sự đáng tin cậy"],["Reliable","Đáng tin cậy"],["Integrate","Tích hợp"],["Integration","Sự tích hợp"],["Interaction","Sự tương tác"],["Interact","Tương tác"],["Interface","Giao diện"],["Function (N)","Chức năng"],["Function (V)","Hoạt động, vận hành"],["Capability","Khả năng"],["Capable","Có khả năng"],["System","Hệ thống"],["Component","Thành phần"],["Database","Cơ sở dữ liệu"],["Network","Mạng lưới"],["Connectivity","Khả năng kết nối"],["Device","Thiết bị"],["Sensor","Cảm biến"],["Actuator","Bộ truyền động"],["Input","Đầu vào"],["Output","Đầu ra"],["Process (N)","Quy trình"],["Process (V)","Xử lý"],["Computation","Sự tính toán"],["Compute","Tính toán"],["Productivity","Năng suất"],["Enhance","Nâng cao, cải thiện"],["Enhancement","Sự nâng cao, cải thiện"],["Innovation","Sự đổi mới"],["Innovate","Đổi mới"],["Breakthrough","Bước đột phá"],["Development","Sự phát triển"],["Develop","Phát triển"],["Research (N)","Nghiên cứu"],["Research (V)","Nghiên cứu"],["Application","Ứng dụng"],["Apply","Ứng dụng"],["Potential (N)","Tiềm năng"],["Potential (Adj)","Tiềm năng"],["Impact (N)","Tác động"],["Impact (V)","Tác động"],["Ethical","Đạo đức"],["Ethics","Đạo đức học"],["Bias","Sự thiên vị, định kiến"],["Regulation","Quy định"],["Security","An ninh"],["Privacy","Sự riêng tư"],["Surveillance","Sự giám sát"],["Cybersecurity","An ninh mạng"],["Threat","Mối đe dọa"],["Vulnerability","Lỗ hổng, điểm yếu"],["Consciousness","Ý thức"],["Sentient","Có tri giác"],["Singularity","Điểm kỳ dị"],["Humanity","Loài người, nhân loại"],["Benefit (N)","Lợi ích"],["Benefit (V)","Mang lại lợi ích"],["Challenge (N)","Thách thức"],["Challenge (V)","Thách thức"],["Opportunity","Cơ hội"],["Future","Tương lai"],["Society","Xã hội"],["Transformation","Sự chuyển đổi"]
+];
+
+const TOTAL=100;
+let questions=[], userAnswers=[], startTime, timerInterval;
+let studentName='', studentClass='';
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function generateQuestions(){
+  questions=[];
+  const allMeanings=VOCAB.map(v=>v[1]);
+  // pick 100 questions: cycle through vocab randomly
+  let pool=shuffle([...Array(VOCAB.length).keys()]);
+  while(pool.length<TOTAL) pool=pool.concat(shuffle([...Array(VOCAB.length).keys()]));
+  pool=pool.slice(0,TOTAL);
+
+  pool.forEach((idx,i)=>{
+    const correct=VOCAB[idx][1];
+    // pick 3 wrong answers
+    let wrongs=allMeanings.filter(m=>m!==correct);
+    shuffle(wrongs);
+    wrongs=wrongs.slice(0,3);
+    let opts=shuffle([correct,...wrongs]);
+    questions.push({id:i,word:VOCAB[idx][0],correct,options:opts});
+  });
+  userAnswers=new Array(TOTAL).fill(null);
+}
+
+function startQuiz(){
+  studentName=document.getElementById('nameInput').value.trim();
+  studentClass=document.getElementById('classInput').value.trim();
+  if(!studentName||!studentClass){document.getElementById('loginError').classList.remove('hidden');return}
+  document.getElementById('loginError').classList.add('hidden');
+  generateQuestions();
+  renderQuiz();
+  show('quizScreen');
+  startTime=Date.now();
+  timerInterval=setInterval(updateTimer,1000);
+}
+
+function updateTimer(){
+  const s=Math.floor((Date.now()-startTime)/1000);
+  const m=Math.floor(s/60);
+  document.getElementById('timer').textContent=`${m}:${String(s%60).padStart(2,'0')}`;
+}
+
+function renderQuiz(){
+  const c=document.getElementById('questionsContainer');
+  c.innerHTML='';
+  document.getElementById('progress').textContent=`0/${TOTAL}`;
+  questions.forEach((q,i)=>{
+    const div=document.createElement('div');
+    div.className='bg-slate-800 rounded-xl p-4 border border-slate-700';
+    div.id='q'+i;
+    div.innerHTML=`<p class="font-600 text-sm text-slate-300 mb-1">Câu ${i+1}/100</p>
+    <p class="text-lg font-700 text-white mb-3">"${q.word}" nghĩa là gì?</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.options.map((o,oi)=>{
+      const letter='ABCD'[oi];
+      return `<button onclick="selectAnswer(${i},${oi})" id="opt${i}_${oi}" class="text-left px-4 py-2.5 rounded-lg border border-slate-600 bg-slate-700 hover:bg-slate-600 transition text-sm"><span class="font-600 text-emerald-400 mr-2">${letter}.</span>${o}</button>`;
+    }).join('')}</div>`;
+    c.appendChild(div);
+  });
+}
+
+function selectAnswer(qi,oi){
+  // deselect prev
+  for(let j=0;j<4;j++){
+    const b=document.getElementById('opt'+qi+'_'+j);
+    b.className='text-left px-4 py-2.5 rounded-lg border border-slate-600 bg-slate-700 hover:bg-slate-600 transition text-sm';
+  }
+  const b=document.getElementById('opt'+qi+'_'+oi);
+  b.className='text-left px-4 py-2.5 rounded-lg border-2 border-emerald-500 bg-emerald-500/20 transition text-sm';
+  userAnswers[qi]=oi;
+  // update progress
+  const answered=userAnswers.filter(a=>a!==null).length;
+  document.getElementById('progress').textContent=`${answered}/${TOTAL}`;
+}
+
+function submitQuiz(){
+  const unanswered=userAnswers.filter(a=>a===null).length;
+  if(unanswered>0){
+    // show inline confirm
+    const btn=document.getElementById('submitBtn');
+    if(btn.dataset.confirming==='true'){
+      doSubmit();return;
+    }
+    btn.textContent=`Còn ${unanswered} câu chưa trả lời. Nhấn lại để nộp!`;
+    btn.classList.replace('bg-emerald-500','bg-amber-500');
+    btn.classList.replace('hover:bg-emerald-600','hover:bg-amber-600');
+    btn.dataset.confirming='true';
+    setTimeout(()=>{btn.textContent='Nộp bài';btn.classList.replace('bg-amber-500','bg-emerald-500');btn.classList.replace('hover:bg-amber-600','hover:bg-emerald-600');btn.dataset.confirming='false'},3000);
+    return;
+  }
+  doSubmit();
+}
+
+function doSubmit(){
+  clearInterval(timerInterval);
+  let correct=0;
+  questions.forEach((q,i)=>{
+    if(userAnswers[i]!==null&&q.options[userAnswers[i]]===q.correct) correct++;
+  });
+  const score=Math.round(correct/TOTAL*10*100)/100;
+  const now=new Date().toLocaleString('vi-VN');
+
+  // save
+  let results=JSON.parse(localStorage.getItem('ai_quiz_results')||'[]');
+  results.push({name:studentName,cls:studentClass,correct,total:TOTAL,score,time:now});
+  localStorage.setItem('ai_quiz_results',JSON.stringify(results));
+
+  // show result
+  document.getElementById('resultName').textContent=`${studentName} – ${studentClass}`;
+  document.getElementById('resultCorrect').textContent=`${correct}/${TOTAL}`;
+  document.getElementById('resultScore').textContent=score.toFixed(2);
+
+  const rc=document.getElementById('reviewContainer');
+  rc.innerHTML='';
+  questions.forEach((q,i)=>{
+    const chosen=userAnswers[i];
+    const isCorrect=chosen!==null&&q.options[chosen]===q.correct;
+    const div=document.createElement('div');
+    div.className=`rounded-xl p-3 border text-sm ${isCorrect?'q-correct':'q-wrong'}`;
+    const correctIdx=q.options.indexOf(q.correct);
+    div.innerHTML=`<div class="flex justify-between items-start"><span class="font-600 text-slate-800">Câu ${i+1}: "${q.word}"</span><span class="${isCorrect?'text-emerald-600':'text-red-500'} font-700">${isCorrect?'✓':'✗'}</span></div>
+    <div class="mt-1 text-slate-700">${q.options.map((o,oi)=>{
+      let cls='';
+      if(oi===correctIdx) cls='opt-correct';
+      if(chosen===oi&&!isCorrect) cls='opt-wrong';
+      return `<span class="${cls}">${'ABCD'[oi]}. ${o}</span>`;
+    }).join(' &nbsp;|&nbsp; ')}</div>`;
+    rc.appendChild(div);
+  });
+  show('resultScreen');
+}
+
+function showResults(){
+  const results=JSON.parse(localStorage.getItem('ai_quiz_results')||'[]');
+  const tbody=document.getElementById('leaderboardBody');
+  const table=document.getElementById('leaderboardTable');
+  const empty=document.getElementById('leaderboardEmpty');
+  const clearBtn=document.getElementById('clearAllBtn');
+  if(!results.length){table.classList.add('hidden');empty.classList.remove('hidden');clearBtn.classList.add('hidden')}
+  else{
+    table.classList.remove('hidden');empty.classList.add('hidden');clearBtn.classList.remove('hidden');
+    tbody.innerHTML='';
+    results.forEach((r,i)=>{
+      const tr=document.createElement('tr');
+      tr.className='border-b border-slate-700 bg-slate-800/50';
+      tr.innerHTML=`<td class="px-3 py-2">${i+1}</td><td class="px-3 py-2">${r.name}</td><td class="px-3 py-2">${r.cls}</td><td class="px-3 py-2 text-center">${r.correct}/${r.total}</td><td class="px-3 py-2 text-center font-600 text-emerald-400">${r.score.toFixed(2)}</td><td class="px-3 py-2 text-slate-400">${r.time}</td><td class="px-3 py-2 text-center"><button onclick="deleteResult(${i})" class="text-red-400 hover:text-red-300"><i data-lucide="x" class="w-4 h-4"></i></button></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+  show('leaderboardScreen');
+  lucide.createIcons();
+}
+
+function deleteResult(i){
+  let results=JSON.parse(localStorage.getItem('ai_quiz_results')||'[]');
+  results.splice(i,1);
+  localStorage.setItem('ai_quiz_results',JSON.stringify(results));
+  showResults();
+}
+
+function clearAllResults(){
+  localStorage.removeItem('ai_quiz_results');
+  showResults();
+}
+
+function retryQuiz(){show('loginScreen')}
+function backToLogin(){show('loginScreen')}
+
+function show(id){
+  ['loginScreen','quizScreen','resultScreen','leaderboardScreen'].forEach(s=>{
+    document.getElementById(s).classList.toggle('hidden',s!==id);
+  });
+  window.scrollTo(0,0);
+}
+
+// Element SDK
+const defaultConfig={quiz_title:'Trắc Nghiệm Từ Vựng AI',bg_color:'#0f172a',accent_color:'#10b981',text_color:'#f1f5f9',surface_color:'#1e293b',secondary_action:'#334155',font_family:'Be Vietnam Pro',font_size:16};
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange:async(c)=>{
+    const t=c.quiz_title||defaultConfig.quiz_title;
+    document.getElementById('mainTitle').textContent=t;
+    document.body.style.backgroundColor=c.bg_color||defaultConfig.bg_color;
+    document.body.style.fontFamily=`${c.font_family||defaultConfig.font_family}, sans-serif`;
+  },
+  mapToCapabilities:(c)=>({
+    recolorables:[
+      {get:()=>c.bg_color||defaultConfig.bg_color,set:v=>{c.bg_color=v;window.elementSdk.setConfig({bg_color:v})}},
+      {get:()=>c.surface_color||defaultConfig.surface_color,set:v=>{c.surface_color=v;window.elementSdk.setConfig({surface_color:v})}},
+      {get:()=>c.text_color||defaultConfig.text_color,set:v=>{c.text_color=v;window.elementSdk.setConfig({text_color:v})}},
+      {get:()=>c.accent_color||defaultConfig.accent_color,set:v=>{c.accent_color=v;window.elementSdk.setConfig({accent_color:v})}},
+      {get:()=>c.secondary_action||defaultConfig.secondary_action,set:v=>{c.secondary_action=v;window.elementSdk.setConfig({secondary_action:v})}}
+    ],
+    borderables:[],
+    fontEditable:{get:()=>c.font_family||defaultConfig.font_family,set:v=>{c.font_family=v;window.elementSdk.setConfig({font_family:v})}},
+    fontSizeable:{get:()=>c.font_size||defaultConfig.font_size,set:v=>{c.font_size=v;window.elementSdk.setConfig({font_size:v})}}
+  }),
+  mapToEditPanelValues:(c)=>new Map([['quiz_title',c.quiz_title||defaultConfig.quiz_title]])
+});
+
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f09f4d5379bd50d',t:'MTc3NjkxNjc3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
